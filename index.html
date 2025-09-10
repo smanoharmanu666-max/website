@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Name List — Add to Top</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Join the List</h1>
+
+    <form id="nameForm" autocomplete="off">
+      <label for="nameInput" class="visually-hidden">Your name</label>
+      <input id="nameInput" name="name" type="text" placeholder="Enter your name" maxlength="50" required />
+      <button type="submit">Add to List</button>
+    </form>
+
+    <p id="message" aria-live="polite" class="message"></p>
+
+    <ul id="nameList" aria-live="polite" class="list"></ul>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

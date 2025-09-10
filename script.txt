@@ -1,0 +1,111 @@
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('nameForm');
+  const input = document.getElementById('nameInput');
+  const listEl = document.getElementById('nameList');
+  const message = document.getElementById('message');
+
+  let names = loadFromStorage(); // array of {id, name, addedAt}
+
+  renderList();
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    addName(input.value);
+  });
+
+  function addName(raw) {
+    const name = String(raw || '').trim();
+    if (!name) {
+      showMessage('Please enter a name.');
+      return;
+    }
+    if (name.length > 50) {
+      showMessage('Name too long (max 50 characters).');
+      return;
+    }
+
+    const item = { id: Date.now().toString(), name, addedAt: new Date().toISOString() };
+    // Insert at top
+    names.unshift(item);
+    saveToStorage();
+    renderList();
+
+    input.value = '';
+    input.focus();
+    showMessage(`Added "${item.name}" to the top of the list.`);
+  }
+
+  function renderList() {
+    listEl.innerHTML = '';
+    if (!names.length) {
+      const li = document.createElement('li');
+      li.textContent = 'No names yet — be the first!';
+      li.className = 'empty';
+      listEl.appendChild(li);
+      return;
+    }
+
+    names.forEach(item => {
+      const li = document.createElement('li');
+
+      const left = document.createElement('div');
+      left.style.display = 'flex';
+      left.style.alignItems = 'center';
+
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'name-text';
+      // use textContent to avoid XSS
+      nameSpan.textContent = item.name;
+      left.appendChild(nameSpan);
+
+      const ts = document.createElement('small');
+      ts.className = 'timestamp';
+      ts.textContent = ` · ${new Date(item.addedAt).toLocaleString()}`;
+      left.appendChild(ts);
+
+      li.appendChild(left);
+
+      const btnDelete = document.createElement('button');
+      btnDelete.className = 'btn-delete';
+      btnDelete.type = 'button';
+      btnDelete.textContent = 'Delete';
+      btnDelete.setAttribute('aria-label', `Delete ${item.name}`);
+      btnDelete.addEventListener('click', () => {
+        if (confirm(`Remove "${item.name}" from the list?`)) {
+          names = names.filter(n => n.id !== item.id);
+          saveToStorage();
+          renderList();
+        }
+      });
+
+      li.appendChild(btnDelete);
+      listEl.appendChild(li);
+    });
+  }
+
+  function saveToStorage() {
+    try {
+      localStorage.setItem('nameList', JSON.stringify(names));
+    } catch (e) {
+      console.error('Could not save to localStorage', e);
+      showMessage('Could not save — storage error.');
+    }
+  }
+
+  function loadFromStorage() {
+    try {
+      const raw = localStorage.getItem('nameList');
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      console.error('Could not read from localStorage', e);
+      return [];
+    }
+  }
+
+  function showMessage(txt, ms = 3000) {
+    message.textContent = txt || '';
+    if (ms > 0) {
+      setTimeout(() => { if (message.textContent === txt) message.textContent = ''; }, ms);
+    }
+  }
+});
